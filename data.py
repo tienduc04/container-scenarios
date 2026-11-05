@@ -11,11 +11,22 @@ MILLION TEU unless stated otherwise. None = missing, still to be found (TODO).
 FLEET_START_2026 = 34.5          # active fleet, range 34-34.5 (Taylor, 2026)
 FLEET_START_RANGE = (34.0, 34.5)
 
-ORDERBOOK_TOTAL = 16.2           # = 46.5% of active fleet (Taylor, 2026)
-ORDERBOOK_RATIO = 0.465          # stated by source; 16.2 / 34.5 = 47.0% (0.5 pp rounding gap)
+# BASELINE = Alphaliner, so that orderbook and delivery schedule (section 3) come
+# from the SAME database. Updated 5 Nov 2026; before: 16.2 (Taylor 2026).
+ORDERBOOK_TOTAL = 15.12          # SOURCE: Alphaliner Oct Monthly Monitor, ~28 Oct 2026, via Splash247 30 Oct 2026
+ORDERBOOK_RATIO = 0.439          # SOURCE: same, 43.9% of active fleet (implies fleet ~34.4)
 
-# Cross-check source: Linerlytica, 21 Sep 2026 (Yang Chen, 2026a)
-ORDERBOOK_LINERLYTICA = {"vessels": 1925, "teu": 15.6, "ratio_above": 0.45}
+# Other databases (state the range 14.0-16.2 on the slides). Different databases/dates,
+# so gaps vs the baseline are NOT errors.
+ORDERBOOK_LINERLYTICA = {"vessels": 1925, "teu": 15.6, "ratio_above": 0.45}   # Linerlytica, 21 Sep 2026 (Yang Chen, 2026a)
+ORDERBOOK_OTHER = {
+    "Taylor_2026": 16.2,         # SOURCE: Taylor 2026, 46.5%. TODO: a research summary says 16.2 is Linerlytica,
+                                 #   20 Oct 2026 (Seatrade); check the original article
+}
+
+# Orderbook identity: start + new orders - deliveries = now  (SOURCE: Alphaliner)
+ORDERBOOK_START_2026 = 11.341    # SOURCE: Alphaliner Monthly Jan 2026 via NTG newsletter, 10 Feb 2026 (34.1% of fleet 33.257).
+                                 #   NTG writes "Mteu" but the unit is thousand TEU: 11,341 = 11.341m TEU
 
 # ---------------------------------------------------------------------------
 # 2. Ordering pace (new contracts)
@@ -30,8 +41,9 @@ ORDERED_BY_YEAR = {
 #    (Yang Chen, 2026b)
 # ---------------------------------------------------------------------------
 DELIVERIES_GROSS = {
-    2026: 1.7,                   # FULL-YEAR 2026 (not "remaining"); Linerlytica /
-                                 # Clarksons via Ti, 2026. Down from ~2.1 in 2025
+    2026: 1.61,                  # FULL-YEAR 2026. SOURCE: Alphaliner Monthly Aug 2026 via COSCO
+                                 # interim presentation, 28 Aug 2026: 0.89 delivered Jan-Jul
+                                 # + 0.72 remaining. (Linerlytica via Ti says 1.7: cross-check.)
     2027: 3.43,
     2028: 5.98,                  # largest annual figure
     2029: 4.35,
@@ -40,22 +52,32 @@ DELIVERIES_GROSS = {
 
 # 2030 deliveries, ESTIMATE as a range (m TEU). Not sourced: built from sourced numbers.
 ESTIMATES_2030 = {
-    # low : DERIVED LOWER BOUND = ORDERBOOK_TOTAL 16.2 - (1.7+3.43+5.98+4.35). True
-    #       value is higher because the orderbook (Sep 2026) holds only the part
-    #       of 2026 not yet delivered, while 1.7 is the full year.
-    "deliveries_low": 0.74,
-    # high: ORDERBOOK_TOTAL / 4.5 years of coverage (van Marle, 2026) = average
-    #       annual delivery rate. Orders placed after Sep 2026 could add to it.
-    "deliveries_high": 3.6,
-    # mid : midpoint of low and high, no independent source. TODO: replace after
-    #       finding 2026 deliveries year-to-date (Linerlytica / Alphaliner).
-    "deliveries_mid": 2.17,
+    # low : DERIVED = ORDERBOOK_TOTAL 15.12 - 0.72 (2026 remaining, as of Aug) - 13.76 (2027-29)
+    #       = 0.64. A lower bound: the 0.72 is from August while 15.12 is from 28 Oct, so the
+    #       true remaining 2026 is smaller (~0.5) and the true 2030+ residual about 0.9.
+    "deliveries_low": 0.64,
+    # high: ORDERBOOK_TOTAL / 4.5 years of coverage (van Marle, 2026) = 3.36 average annual
+    #       delivery rate. Orders placed after Oct 2026 could add to it.
+    "deliveries_high": 3.36,
+    # mid : midpoint of low and high = 2.0. Consistent with Drewry's 2030 net fleet growth
+    #       of 3.2% (DREWRY_NET_GROWTH_ISSUE2): 3.2% x ~46.8 fleet + 0.3-0.7 scrapping = 1.8-2.2.
+    "deliveries_mid": 2.0,
 }
 
-# Alphaliner cross-check: ~1,000 newbuildings, 8.5m TEU due in 2027-28
+DELIVERIES_2026_REMAINING = 0.72   # SOURCE: Alphaliner Aug 2026 via COSCO interim, 28 Aug 2026 (as of end Jul)
+DELIVERIES_2026_YTD = 1.12         # SOURCE: Braemar via Seatrade/Forwardernews, 20-21 Oct 2026: delivered
+                                   # Jan to early Oct 2026. YEAR-TO-DATE, not a full-year figure!
+ORDERS_2026 = (4.4, 4.9)           # SOURCE: 4.4 = Alphaliner confirmed; 4.9 = Loadstar 28 Oct 2026
+                                   # (includes later-confirmed contracts: interpretation, not verified)
+
+# Alphaliner, older release: ~1,000 newbuildings, 8.5m TEU due in 2027-28
 ALPHALINER_2027_28 = {"vessels": 1000, "teu": 8.5}
-# NOTE: DELIVERIES_GROSS 2027+2028 = 9.41m vs Alphaliner 8.5m -> different
-# sources / definitions. Pick one as the baseline and explain why.
+# Alphaliner via S&P Global / SeaNews, 23 Jul 2026 (original not opened, verify)
+ALPHALINER_JUL2026 = {2027: 3.5, 2028: 5.2}
+# Alphaliner fleet growth, Oct Monthly Monitor (via PortNews/Splash247, 30 Oct 2026)
+ALPHALINER_FLEET_GROWTH = {2027: 0.092, 2028: 0.144}
+# NOTE: DELIVERIES_GROSS 2027+2028 = 9.41m (Alphaliner Oct 2026) vs 8.5 / 8.7 (older
+# Alphaliner releases): SAME database, different dates. Baseline = latest release (Oct 2026).
 
 ORDERBOOK_COVERAGE_YEARS = (4.0, 4.5)     # of deliveries (van Marle, 2026)
 ORDERBOOK_COVERAGE_HISTORICAL = (2.0, 2.5)
@@ -66,29 +88,30 @@ ORDERBOOK_COVERAGE_HISTORICAL = (2.0, 2.5)
 # BIMCO: fleet capacity growth (Portnews, 2026)
 BIMCO_FLEET_GROWTH = {2026: 0.046, 2027: 0.09}
 
-# Drewry: NET fleet growth, i.e. after scrapping (Portnews, 2026)
+# Drewry: NET fleet growth, i.e. after scrapping (Portnews, 2026). Issue unknown.
 DREWRY_NET_GROWTH = {2027: 0.09, 2028: 0.121, 2029: 0.10}
+# Drewry Container Forecaster Issue 2 (29 Jun 2026), net: has a 2030 value. Drewry's own
+# delivery forecast already includes slippage, so it differs from Alphaliner's schedule.
+DREWRY_NET_GROWTH_ISSUE2 = {2026: 0.042, 2027: 0.081, 2028: 0.112, 2029: 0.082, 2030: 0.032}
 
 # ---------------------------------------------------------------------------
 # 5. Demand forecasts (placeholders until Req 2 teammate delivers)
 # ---------------------------------------------------------------------------
+# LEGACY (Req 1 source, Drewry issue unknown). 6.2% for 2027 is far above Issue 2 (4.2%).
+# TODO: find which Drewry issue gave 3.1% / 6.2%.
 DREWRY_THROUGHPUT_GROWTH = {2026: 0.031, 2027: 0.062}
 BIMCO_DEMAND_GROWTH_2027 = (0.005, 0.045)  # range 0.5% - 4.5%
 
-DEMAND_GROWTH_PLACEHOLDER = {
-    2026: 0.031,
-    2027: 0.062,
-    # 2028-30: UNCTAD average containerized-trade growth 2026-30 = 2.3%/yr
-    # (UNCTAD, Review of Maritime Transport 2025). Placeholder until Req 2.
-    # A per-year table showing 2.7% for 2028-30 was seen but not verified.
-    # WARNING: 2026-27 come from Drewry (port throughput), 2028-30 from UNCTAD
-    # (containerized trade): different definitions. A 2.3% AVERAGE over 2026-30
-    # cannot hold together with 3.1% and 6.2% in the first two years.
-    # TODO: get all five years from one source (Req 2).
-    2028: 0.023,
-    2029: 0.023,
-    2030: 0.023,
-}
+# Drewry Container Forecaster: port throughput (volume) growth, one source, all years.
+# SOURCE: Issue 1 (31 Mar 2026), Issue 2 (29 Jun 2026) via a research summary; originals not
+# opened (UPS-hosted PDF), verify. Issue 3 (30 Sep 2026) only changed the Suez assumption.
+DREWRY_THROUGHPUT_ISSUE1 = {2026: 0.018, 2027: 0.036, 2028: 0.028, 2029: 0.026, 2030: 0.025}
+DREWRY_THROUGHPUT_ISSUE2 = {2026: 0.030, 2027: 0.042, 2028: 0.023, 2029: 0.029, 2030: 0.025}
+
+# Demand used in the model = Drewry Issue 2 (latest full series). Replaces the UNCTAD
+# 2.3% placeholder, which mixed definitions. Drewry gives NO official low/mid/high:
+# TODO (Req 2): build low/high from Issue 1 vs Issue 2 and Drewry's 2026 downside case.
+DEMAND_GROWTH_PLACEHOLDER = dict(DREWRY_THROUGHPUT_ISSUE2)
 
 # ---------------------------------------------------------------------------
 # 6. Capacity absorbed / released (partly Req 3 and 4)
@@ -150,8 +173,10 @@ if __name__ == "__main__":
         flag = "" if abs(calc - c["ob_ratio"]) < 0.01 else "  <-- check"
         print(f"  {c['carrier']:<12} {calc:.1%} vs {c['ob_ratio']:.0%}{flag}")
 
-    known = [v for v in DELIVERIES_GROSS.values() if v is not None]
-    print(f"\nKnown gross deliveries: {sum(known):.2f}m TEU "
+    # Orderbook holds only what is NOT delivered yet: use 2026 remaining, not the full year
+    known = [v for y, v in DELIVERIES_GROSS.items() if v is not None and y != 2026]
+    known.append(DELIVERIES_2026_REMAINING)
+    print(f"\nKnown gross deliveries still to come: {sum(known):.2f}m TEU "
           f"({sum(known) / ORDERBOOK_TOTAL:.0%} of orderbook)")
     print(f"Orderbook not yet assigned to a year: "
           f"{ORDERBOOK_TOTAL - sum(known):.2f}m TEU")
