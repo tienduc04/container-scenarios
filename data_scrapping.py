@@ -63,11 +63,17 @@ SCRAPPING_AGE_2025 = 28                 # SOURCE: Global Maritime Hub / Alphalin
 # 4. 2026 deliveries (fills the missing year in DELIVERIES_GROSS)
 # ---------------------------------------------------------------------------
 DELIVERIES_2026_GROSS = {
-    "Linerlytica_via_Ti": 1.7,   # SOURCE: Transport Intelligence / Logistics Management, Oct 2026
-    "Braemar_older": 1.12,       # SOURCE: Braemar estimate cited by ShipUniverse (date unclear, older)
+    "Alphaliner_Aug2026": 1.61,  # SOURCE: Alphaliner Monthly Aug 2026 via COSCO interim: 0.89 (Jan-Jul) + 0.72 remaining.
+                                 #   = the value used in data.DELIVERIES_GROSS[2026] (same database as the 2027-29 schedule)
+    "Linerlytica_via_Ti": 1.7,   # SOURCE: Transport Intelligence / Logistics Management, Oct 2026 (cross-check, other database)
+    "Drewry_Mar2026": 1.5,       # SOURCE: Drewry CF Issue 1, 31 Mar 2026, already includes slippage (via research summary)
 }
+# YEAR-TO-DATE (NOT full year, do not compare with the figures above):
+#   Braemar 1.12 delivered Jan to early Oct 2026 (Seatrade/Forwardernews, 20-21 Oct 2026);
+#   Alphaliner 0.89 delivered Jan-Jul 2026. Earlier versions of this file wrongly treated
+#   the Braemar number as a full-year estimate.
 # Cross-check: BIMCO says fleet +4.6% in 2026 (~1.5m TEU) with only 0.14m scrapping
-# -> implied gross ~1.6-1.7m TEU, which matches Linerlytica's 1.7m.
+# -> implied gross ~1.6-1.7m TEU, which matches both 1.61 and 1.7.
 
 # ---------------------------------------------------------------------------
 # 5. Slippage / delays of newbuildings
@@ -107,7 +113,8 @@ ORDERBOOK_BY_SOURCE = {
     "BIMCO_Sep2026": 14.0,            # SOURCE: > 14m TEU = 42% of fleet
     "Clarksons_Aug2026": None,        # SOURCE: 39.8% of fleet (via Euroseas / Seacon, ratio only)
     "Linerlytica_Sep2026": 15.6,      # SOURCE: 1,925 ships, ~45%
-    "Taylor_2026": 16.2,              # SOURCE: from your Req 1 file, 46.5%
+    "Taylor_2026": 16.2,              # SOURCE: from your Req 1 file, 46.5% (maybe Linerlytica 20 Oct 2026, verify)
+    "Alphaliner_Oct2026": 15.12,      # SOURCE: Alphaliner, ~28 Oct 2026, 43.9% = BASELINE in data.py
 }
 BIMCO_DEMAND_2026_YTD = 0.051         # SOURCE: container volumes +5.1% y/y in first 7 months 2026
 BIMCO_FLEET_GROWTH_IF_ALL_22Y_SCRAPPED = 0.061  # SOURCE: BIMCO via Seacon (secondary): ~6.1% avg growth

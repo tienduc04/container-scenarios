@@ -44,11 +44,18 @@ def checks_arithmetic():
 # ---------------------------------------------------------------------------
 def checks_cross_source():
     print("\n-- Group 2: cross-source --")
-    check("orderbook Linerlytica vs Taylor", data.ORDERBOOK_LINERLYTICA["teu"], data.ORDERBOOK_TOTAL, tol=0.10)
-    check("orderbook BIMCO vs Taylor", ds.ORDERBOOK_BY_SOURCE["BIMCO_Sep2026"], data.ORDERBOOK_TOTAL, tol=0.10)   # expect WARN: use as range
-    check("deliveries 2027-28 Alphaliner vs gross", data.ALPHALINER_2027_28["teu"], sum(data.DELIVERIES_GROSS[y] for y in (2027, 2028)), tol=0.10)
-    # EXPECTED FAIL: Braemar is older and does not match BIMCO's implied gross (~1.6-1.7) -> rejected
-    check("deliveries 2026 Braemar vs Linerlytica (rejected)", ds.DELIVERIES_2026_GROSS["Braemar_older"], ds.DELIVERIES_2026_GROSS["Linerlytica_via_Ti"], tol=0.10)
+    # Baseline = Alphaliner. Other databases/dates: gaps are a range, not errors.
+    check("orderbook Linerlytica Sep vs Alphaliner Oct", data.ORDERBOOK_LINERLYTICA["teu"], data.ORDERBOOK_TOTAL, tol=0.10)
+    check("orderbook 16.2 (Taylor) vs Alphaliner", data.ORDERBOOK_OTHER["Taylor_2026"], data.ORDERBOOK_TOTAL, tol=0.10)
+    check("orderbook BIMCO vs Alphaliner", ds.ORDERBOOK_BY_SOURCE["BIMCO_Sep2026"], data.ORDERBOOK_TOTAL, tol=0.10)
+    check("deliveries 2027-28 Alphaliner Jul vs Oct", sum(data.ALPHALINER_JUL2026.values()), sum(data.DELIVERIES_GROSS[y] for y in (2027, 2028)), tol=0.10)
+    check("deliveries 2027-28 older Alphaliner 8.5 vs Oct", data.ALPHALINER_2027_28["teu"], sum(data.DELIVERIES_GROSS[y] for y in (2027, 2028)), tol=0.10)
+    check("deliveries 2026 Linerlytica vs Alphaliner", ds.DELIVERIES_2026_GROSS["Linerlytica_via_Ti"], data.DELIVERIES_GROSS[2026], tol=0.10)
+    # Orderbook identity: start + orders - now = delivered YTD. Compare with Braemar YTD.
+    delivered = data.ORDERBOOK_START_2026 + data.ORDERS_2026[1] - data.ORDERBOOK_TOTAL
+    check("deliveries YTD: orderbook identity vs Braemar", delivered, data.DELIVERIES_2026_YTD, tol=0.05)
+    in_range("deliveries YTD <= full year 2026", data.DELIVERIES_2026_YTD, 0, data.DELIVERIES_GROSS[2026])
+    check("orderbook ratio start of year (Alphaliner)", data.ORDERBOOK_START_2026 / 33.257, 0.341, tol=0.01, rel=False)
     check("scrapping record BIMCO vs Alphaliner", ds.SCRAPPING_RECORD_BIMCO, ds.SCRAPPING_ACTUAL[2016], tol=0.10)
 
     # Same value stored in two places: must be identical (tol 0)
@@ -100,6 +107,13 @@ def checks_model():
     for y in YEARS:
         check(f"supply growth {y}: model vs Drewry", result.loc[y, "supply_growth"], data.DREWRY_NET_GROWTH[y], tol=0.01, rel=False)
     check("supply growth 2027: model vs BIMCO", result.loc[2027, "supply_growth"], data.BIMCO_FLEET_GROWTH[2027], tol=0.01, rel=False)
+    # Same database as the delivery schedule (Alphaliner): should match closely
+    for y, g in data.ALPHALINER_FLEET_GROWTH.items():
+        check(f"supply growth {y}: model vs Alphaliner", result.loc[y, "supply_growth"], g, tol=0.01, rel=False)
+
+    # 2030 triangulation: Drewry net growth 3.2% x fleet end 2029 + base scrapping = implied gross 2030
+    implied_2030 = result.loc[2029, "fleet_end"] * data.DREWRY_NET_GROWTH_ISSUE2[2030] + base[2030]
+    check("deliveries 2030: ESTIMATE mid vs Drewry-implied", data.ESTIMATES_2030["deliveries_mid"], implied_2030, tol=0.15)
 
     # Timing test (open issue #1): Drewry's net growth + base scrapping imply a gross total
     # close to the delivery schedule even when single years differ -> slippage between years
