@@ -83,9 +83,10 @@ def _fmt_scrap(s):
 
 
 DRIVERS = [  # key, label, formatter of the input value
-    ("shock", "Demand growth (all years)", lambda s: f"{s['shock'] * 100:+.1f} pp"),
+    ("shock", "Demand growth shift (all years)", lambda s: f"{s['shock'] * 100:+.1f} pp"),
     ("u", "Scrapping 2027-30 (cumulative)", _fmt_scrap),
-    ("slippage", "Delivery slippage", lambda s: f"{s['slippage']:.0%}"),
+    ("slippage", "Delivery slippage (2028 rate shown)",
+     lambda s: f"{sim.build_inputs(s)['slippage'][2028]:.0%}"),
     ("suez_year", "Suez return year", lambda s: "never" if s["suez_year"] == 9999 else str(s["suez_year"])),
     ("suez_share", "Share of Suez release in return year", lambda s: f"{s['suez_share']:.0%}"),
     ("suez_release", "Capacity absorbed by Cape route", lambda s: f"{s['suez_release']:.1f}m"),
@@ -104,7 +105,8 @@ def tornado_data(year, n=2000, seed=sim.SEED):
 
     b = _metric(base, year)
     rows = []
-    for key, label, fmt in DRIVERS:
+    surprise = (f"noise_{year}", f"Demand surprise in {year} only", lambda s: f"{s[f'noise_{year}'] * 100:+.1f} pp")
+    for key, label, fmt in DRIVERS + [surprise]:
         s_lo, s_hi = dict(base, **{key: lo[key]}), dict(base, **{key: hi[key]})
         rows.append(dict(label=label, m_lo=_metric(s_lo, year), m_hi=_metric(s_hi, year),
                          t_lo=fmt(s_lo), t_hi=fmt(s_hi)))

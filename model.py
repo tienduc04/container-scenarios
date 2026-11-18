@@ -103,7 +103,7 @@ def run_model(fleet_start, deliveries, scrapping, demand_growth,
     suez_release          : capacity absorbed by the Cape route today (m TEU)
     suez_first_year_share : share of the release that happens in the return year
                             (1.0 = all at once, 0.5 = half now, half next year)
-    slippage_rate         : share of each year's deliveries pushed to next year
+    slippage_rate         : share of each year's deliveries pushed to next year (float, or {year: float})
                             (deliveries slipping past the last year leave the model)
     """
     years = sorted(deliveries)
@@ -115,8 +115,9 @@ def run_model(fleet_start, deliveries, scrapping, demand_growth,
 
     for year in years:
         planned = deliveries[year]
-        delivered = planned * (1 - slippage_rate) + carry
-        carry = planned * slippage_rate
+        rate = slippage_rate[year] if isinstance(slippage_rate, dict) else slippage_rate
+        delivered = planned * (1 - rate) + carry
+        carry = planned * rate
 
         fleet_end = fleet + delivered - scrapping[year]
         supply_growth = fleet_end / fleet - 1
