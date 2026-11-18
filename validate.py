@@ -51,6 +51,11 @@ def checks_cross_source():
     check("deliveries 2027-28 Alphaliner Jul vs Oct", sum(data.ALPHALINER_JUL2026.values()), sum(data.DELIVERIES_GROSS[y] for y in (2027, 2028)), tol=0.10)
     check("deliveries 2027-28 older Alphaliner 8.5 vs Oct", data.ALPHALINER_2027_28["teu"], sum(data.DELIVERIES_GROSS[y] for y in (2027, 2028)), tol=0.10)
     check("deliveries 2026 Linerlytica vs Alphaliner", ds.DELIVERIES_2026_GROSS["Linerlytica_via_Ti"], data.DELIVERIES_GROSS[2026], tol=0.10)
+    # Capacity released by Suez: Taylor 1.6 vs team figures. Different definitions, a gap is expected.
+    cape = sum(data.DISRUPTIONS_REQ3["cape_share_of_capacity"]) / 2 * data.FLEET_START_2026   # mid of 5-7% of fleet
+    check("Suez release: Taylor vs Req 3 (Cape 5-7%)", data.SUEZ_RETURN_RELEASE, cape, tol=0.15)
+    check("Suez release: Taylor vs Req 4 (Akib 2.5)", data.SUEZ_RETURN_RELEASE, data.CAPE_RELEASE_AKIB, tol=0.15)
+    check("demand 2026: legacy 3.1% vs Drewry Issue 2", data.DREWRY_THROUGHPUT_GROWTH[2026], data.DREWRY_THROUGHPUT_ISSUE2[2026], tol=0.01, rel=False)
     # Orderbook identity: start + orders - now = delivered YTD. Compare with Braemar YTD.
     delivered = data.ORDERBOOK_START_2026 + data.ORDERS_2026[1] - data.ORDERBOOK_TOTAL
     check("deliveries YTD: orderbook identity vs Braemar", delivered, data.DELIVERIES_2026_YTD, tol=0.05)

@@ -55,24 +55,25 @@ python simulate.py     # Monte Carlo, writes fan_chart.csv
 python charts.py       # writes charts/*.png
 ```
 
-## Current output (6 Nov 2026, seed 42; changes whenever an input changes)
+## Current output (18 Nov 2026, seed 42; changes whenever an input changes)
 
 Gap = supply growth minus demand growth, in percentage points per year. P10 = optimistic,
 P50 = base, P90 = downside.
 
 | Year | P10 | P50 | P90 |
 |---|---|---|---|
-| 2027 | +2.2 | +4.4 | +7.7 |
-| 2028 | +11.4 | +13.7 | +16.5 |
-| 2029 | +5.7 | +7.5 | +10.2 |
-| 2030 | -0.6 | +1.4 | +3.5 |
+| 2027 | +2.4 | +5.0 | +8.8 |
+| 2028 | +11.4 | +13.7 | +16.8 |
+| 2029 | +5.6 | +7.6 | +10.5 |
+| 2030 | -0.6 | +1.5 | +3.7 |
 
 Overcapacity peaks in 2028 (5.98 m TEU of deliveries) and fades by 2030.
 
 ## Limits
 
-- Not modelled: Strait of Hormuz closure, port congestion, slow steaming, carrier consolidation,
-  new orders after Oct 2026.
+- Not modelled: port congestion and vessel delays (if they ease, supply rises further: the fan chart
+  is probably too tight), Hormuz effects after 2027, slow steaming, carrier consolidation, new orders
+  after Oct 2026.
 - 2030 deliveries and slippage are estimates without a direct source.
 - Demand is one base path (Drewry); no official low / high.
 - The tornado ranking depends on the ranges I chose in `simulate.py` (all ESTIMATE).

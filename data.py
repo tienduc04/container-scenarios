@@ -97,10 +97,19 @@ DREWRY_NET_GROWTH_ISSUE2 = {2026: 0.042, 2027: 0.081, 2028: 0.112, 2029: 0.082, 
 # ---------------------------------------------------------------------------
 # 5. Demand forecasts (placeholders until Req 2 teammate delivers)
 # ---------------------------------------------------------------------------
-# LEGACY (Req 1 source, Drewry issue unknown). 6.2% for 2027 is far above Issue 2 (4.2%).
-# TODO: find which Drewry issue gave 3.1% / 6.2%.
-DREWRY_THROUGHPUT_GROWTH = {2026: 0.031, 2027: 0.062}
-BIMCO_DEMAND_GROWTH_2027 = (0.005, 0.045)  # range 0.5% - 4.5%
+# LEGACY (Req 1 file). It had 6.2% under 2027, but the Req 2 tab of the team doc (Aryan,
+# 18 Nov 2026) says Drewry measured 6.2% for 2025, so 6.2% is moved to 2025: most likely a
+# labelling error in the Req 1 file. TODO: confirm in the original source. 3.1% for 2026 is
+# close to Issue 2 (3.0%). Not used by the model.
+DREWRY_THROUGHPUT_GROWTH = {2025: 0.062, 2026: 0.031}
+# Drewry 2026 downside if the Hormuz closure drags on (Req 2 tab, 18 Nov 2026)
+DREWRY_2026_DOWNSIDE = (0.005, 0.013)
+# BIMCO SHIP demand growth 2027 (TEU-miles, NOT volume: do not mix with the volume series
+# below, Suez effects are already in it). Req 2 tab, 18 Nov 2026.
+BIMCO_SHIP_DEMAND_2027 = {"hormuz_closed": (0.005, 0.025), "hormuz_open": (0.025, 0.045)}
+BIMCO_DEMAND_GROWTH_2027 = (0.005, 0.045)  # both cases together, range 0.5% - 4.5%
+# Context (same tab): UNCTAD containerized trade +2.3% a year 2026-30; BIMCO volumes +5.1% in
+# Jan-Jul 2026; Maersk expects ~4% market growth for 2026; WTO merchandise trade ~+4% in 2027.
 
 # Drewry Container Forecaster: port throughput (volume) growth, one source, all years.
 # SOURCE: Issue 1 (31 Mar 2026), Issue 2 (29 Jun 2026) via a research summary; originals not
@@ -119,6 +128,18 @@ DEMAND_GROWTH_PLACEHOLDER = dict(DREWRY_THROUGHPUT_ISSUE2)
 SUEZ_RETURN_RELEASE = 1.6        # m TEU effective capacity released if Suez
                                  # routing returns (Taylor, 2026)
 CONGESTION_SHARE_OF_FLEET = 0.11  # "over 11%" of fleet tied up recently
+
+# Req 3 tab of the team doc (Akshaya, 18 Nov 2026); original sources not stated in the tab.
+# NOT in the model: only the Suez release (above) is. If these ease, effective supply rises
+# further, so the fan chart is probably biased towards TIGHT. The three figures have
+# different dates and may overlap (congestion is partly bunching after the Cape/Suez switch).
+DISRUPTIONS_REQ3 = {
+    "port_congestion_m_teu": 3.6,       # Nov 2026, "more than 10%" of global capacity
+    "vessel_delays_m_teu": 1.7,         # Aug 2026, ~5% of deep-sea capacity
+    "cape_share_of_capacity": (0.05, 0.07),   # Sep 2026, share absorbed by longer routing
+}
+CAPE_RELEASE_AKIB = 2.5           # Req 4 tab (Akib): 6-11% of fleet, "roughly 2.5m TEU" comes back
+                                  # when the Cape detour ends
 
 # ---------------------------------------------------------------------------
 # 7. Scrapping (NOT in Req 1 -> TODO)

@@ -90,6 +90,7 @@ DRIVERS = [  # key, label, formatter of the input value
     ("suez_share", "Share of Suez release in return year", lambda s: f"{s['suez_share']:.0%}"),
     ("suez_release", "Capacity absorbed by Cape route", lambda s: f"{s['suez_release']:.1f}m"),
     ("del_2030", "Deliveries 2030", lambda s: f"{s['del_2030']:.1f}m"),
+    ("hormuz_closed", "Hormuz closure (2027 demand only)", lambda s: "closed" if s["hormuz_closed"] else "open"),
 ]
 
 
