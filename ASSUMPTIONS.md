@@ -11,6 +11,9 @@ Labels: **SOURCE** = published number (name + date) | **DERIVED** = calculated f
 > articles I have not opened myself. Before the slides, open the original article for each: Splash247
 > 30 Oct 2026 (15.12), NTG newsletter 10 Feb 2026 (11.341), COSCO interim 28 Aug 2026 (0.89 / 0.72),
 > Drewry Container Forecaster Issue 2 (demand and fleet growth).
+>
+> Numbers marked "(team doc)" come from the team's Google Doc tabs (Req 2 Aryan, Req 3 Akshaya, Req 4 Akib,
+> read 18 Nov 2026). Their original sources are not stated in the tabs: ask each author before the slides.
 
 ---
 
@@ -26,7 +29,7 @@ Mixing Alphaliner deliveries with a Linerlytica orderbook mixes definitions (Lin
 | B3 | Orderbook ratio | 43.9% stated, 15.12 / 34.5 = 43.8% | SOURCE | Rounding only. | Documented |
 | B4 | Gross deliveries 2027 / 2028 / 2029 | 3.43 / 5.98 / 4.35 | SOURCE (Yang Chen 2026b = Xinde Marine News 28 Oct 2026, quoting Alphaliner Weekly 43/2026) | **Why this baseline:** latest Alphaliner release, same database as the orderbook (B2), confirmed by PortNews and Splash247 (30 Oct). Older Alphaliner releases give lower numbers (8.5 or 3.5 + 5.2 = 8.7 for 2027-28): same database, different date, because the schedule keeps growing. | Documented |
 | B5 | Gross deliveries 2026 | **1.61** (full year) | SOURCE (Alphaliner Monthly Aug 2026 via COSCO interim 28 Aug 2026: 0.89 Jan-Jul + 0.72 remaining) | Cross-checks: Linerlytica 1.7 (+5.6%), Drewry ~1.5 (already includes slippage), BIMCO-implied 1.6-1.7. | Documented |
-| B6 | Suez capacity absorbed | 1.6 | SOURCE (Taylor 2026) | **Not** the same as 3.5 (Linerlytica: capacity of ~250 ships on Cape routes). | Documented |
+| B6 | Suez capacity absorbed | 1.6 (Taylor 2026); `simulate.py` draws 1.0 / **2.0** / 2.5 | SOURCE + ESTIMATE | Sources disagree: 1.6 Taylor, 1.7-2.4 (Cape 5-7% of fleet, Req 3, team doc), 2.5 (6-11% of fleet, Req 4, team doc). **Not** the same as 3.5 (Linerlytica: capacity of ~250 ships on Cape routes). Mode raised from 1.6 to 2.0 on 18 Nov 2026 (middle of the sources). `validate.py` shows WARN for the gaps. | Open: confirm the definition with Req 3 / 4 |
 | B7 | Suez return year (demo default) | 2028 | ESTIMATE | Only a demo value. Drewry CF Issue 3 (30 Sep 2026): Suez return from Jul-Aug 2026, 80% of pre-crisis level from Feb 2027 (summary). Becomes a distribution in `simulate.py`. | Open |
 
 ## 2. Derived numbers (calculated, not sourced)
@@ -51,6 +54,8 @@ Mixing Alphaliner deliveries with a Linerlytica orderbook mixes definitions (Lin
 | E4 | Slippage range | 0.00-0.25 | No clean source for this cycle. Evidence: long lead times (Alphaliner), 3.2 years average build time, D2 shows ~16% for 2028, Drewry already assumes slippage. Not the same as Sea-Intelligence's 5.3% (late *vessels*, Req 3). |
 | E5 | Scrapping 2030 | Same as 2029 in each scenario | No data for 2030. Capped by the old-fleet pool (4.3 for ships built 2005 or earlier). |
 | E6 | Suez first-year share | 1.0 (all at once) in demo | Parameter `suez_first_year_share`; 0.5 = half in the return year, half the year after. |
+| E7 | Hormuz closure | 30% probability, demand 2027 -2.0 pp | BIMCO runs "closed" and "open" (ship demand 2027: 0.5-2.5% vs 2.5-4.5%, medians 1.5% vs 3.5%). The probability has **no source**. Only 2027 is affected (BIMCO gives no later years). TODO: check whether the strait is still closed. Added 18 Nov 2026. |
+| E8 | Suez release range | triangular 1.0 / 2.0 / 2.5 | See B6. |
 
 ## 4. Demand
 
@@ -64,7 +69,10 @@ Mixing Alphaliner deliveries with a Linerlytica orderbook mixes definitions (Lin
 
 - SOURCE: Drewry Container Forecaster, port throughput (volume) growth (summary; originals not opened). One source, one definition, all five years. Replaces the UNCTAD 2.3% placeholder (mixed definitions). Issue 3 (30 Sep) only changed the Suez assumption.
 - **Drewry gives no official low/mid/high.** Only base and one downside for 2026 (+0.5% to +1.3% if the war drags on). TODO (Req 2): build low/high from Issue 1 vs Issue 2, BIMCO ship-demand range (0.5-4.5% for 2027) and the downside case.
-- **Legacy numbers:** `DREWRY_THROUGHPUT_GROWTH` = 3.1% (2026), 6.2% (2027) from the Req 1 source, issue unknown. 6.2% is much higher than Issue 2 (4.2%). TODO: find out where it came from. Using Issue 2 instead of 6.2% raises the 2027 gap by 2 pp.
+- **Legacy numbers:** `DREWRY_THROUGHPUT_GROWTH` had 3.1% (2026) and 6.2% (2027) from the Req 1 file. The Req 2 tab (team doc) says Drewry measured **6.2% for 2025**, so 6.2% is now stored under 2025: most likely a labelling error. TODO: confirm in the original source. 3.1% for 2026 is close to Issue 2 (3.0%). Not used by the model.
+- **Independent confirmation (team doc, Req 2):** Drewry cut 2026 to 1.8% in March and raised it to 3.0% in June: matches Issue 1 and Issue 2. Also: UNCTAD +2.3% a year 2026-30, BIMCO volumes +5.1% Jan-Jul 2026, Maersk ~4% for 2026, WTO merchandise trade ~+4% in 2027.
+- **Downside cases (team doc):** Drewry 2026 +0.5% to +1.3% if the Hormuz closure drags on. BIMCO ship demand 2027: 0.5-2.5% if Hormuz stays closed, 2.5-4.5% if it reopens. Used in E7.
+- Fleet growth quoted in the team doc: +4.6% (2026), about +9% (2027): the same as the BIMCO numbers in `data.py`.
 - Container volumes year-to-date: +5.1% for Jan-Jul 2026 (CTS / BIMCO) is above Drewry's 3.0% for the full year 2026.
 - **Double-counting risk:** BIMCO "ship demand" already includes Suez effects (TEU-miles). The model handles Suez on the supply side (`absorbed`), so use volume growth, not ship demand.
 
@@ -75,7 +83,7 @@ Mixing Alphaliner deliveries with a Linerlytica orderbook mixes definitions (Lin
 3. Utilization index starts at 100 at the start of 2027 and is cumulative: final-year value does not depend on Suez *timing*, only on the yearly path. Always show the yearly path.
 4. Cumulative scrapping is capped by the old-fleet pool (4.3).
 5. Slippage pushes a share of each year's deliveries to the next year; deliveries slipping past the last year leave the model.
-6. **Not modelled:** Strait of Hormuz closure (BIMCO: ~130 ships stranded, 2026 ship demand about -5%), congestion (11% of fleet), slow steaming, carrier consolidation, new orders after Oct 2026.
+6. **Not modelled:** port congestion and vessel delays (Req 3, team doc: 3.6m TEU in Nov 2026, more than 10% of capacity, and 1.7m TEU in Aug 2026, ~5%), Hormuz effects after 2027 (BIMCO: ~130 ships stranded in 2026), slow steaming, carrier consolidation, new orders after Oct 2026. **Direction of the bias:** if congestion and delays ease, effective supply rises further (up to a few m TEU), so the fan chart is probably too TIGHT. The three Req 3 figures have different dates and may overlap, so they cannot simply be added; adding a second absorbed-capacity parameter to `run_model` is open (see section 8).
 
 ## 6. Rejected or unused sources
 
@@ -95,6 +103,7 @@ Mixing Alphaliner deliveries with a Linerlytica orderbook mixes definitions (Lin
 | FAIL implied scrapping 2028 = 1.43 | Evidence for the timing interpretation (D2). |
 | FAIL scenario `high` 0.70 > 0.655 | Intentional: Drewry's number is above the record. |
 | WARN supply growth 2028 / 2029 vs Drewry | Consequence of Drewry's slippage (D2). The Alphaliner checks pass. |
+| WARN Suez release: Taylor 1.6 vs Req 3 (2.07) and Req 4 (2.5) | Different definitions across sources (B6). |
 
 ## 8. Open questions / to find
 
@@ -104,3 +113,7 @@ Mixing Alphaliner deliveries with a Linerlytica orderbook mixes definitions (Lin
 4. Low / mid / high demand (Req 2), Suez release and timing (Req 3 / 4), carrier responses (Req 5).
 5. Hormuz as a scenario axis: tell the team.
 6. 2030 deliveries: after the originals are checked, decide whether to keep a range (0.64-3.36) in `simulate.py` instead of a mid value.
+7. **Suez timing vs the Req 4 tab:** the team says about 50% of normal capacity already went through Suez in early Oct 2026 and a full return is expected around Q1 2027 (Hapag-Lloyd and Maersk moved back from Jul 2026). That suggests a **higher probability for 2027** than the 30% in `SUEZ_P`, and that part of the 1.6-2.5m release has already happened. Not changed yet: ask Akib for the source and decide.
+8. **Orderbook ratio in the Req 4 slide:** it says "about 32% of the current fleet", but the baseline here is 43.9% (Alphaliner) and the range is 39.8-47%. Two slides in one talk must not contradict each other: ask Akib where 32% comes from.
+9. **Req 3 definitions:** do the 3.6m (congestion), 1.7m (delays) and 5-7% (Cape) overlap? Which dates and which capacity measure? Decides whether a second absorbed-capacity parameter is added to `run_model`.
+10. Is the Hormuz strait still closed today? Fixes `P_HORMUZ_CLOSED` (E7). Drewry's index name in the Req 2 tab ("World Container Index") looks wrong for a throughput figure (WCI is a freight-rate index): ask Aryan.

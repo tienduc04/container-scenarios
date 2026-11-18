@@ -27,6 +27,17 @@ SEED = 42
 SUEZ_YEARS = [2027, 2028, 2029, 9999]
 SUEZ_P = [0.30, 0.40, 0.20, 0.10]
 
+# ESTIMATE: capacity released when Suez returns, triangular (low, mode, high). Sources disagree:
+#   1.6 Taylor | 1.7-2.4 = 5-7% of the fleet (Req 3 tab) | 2.5 (Req 4 tab) | 3.5 Linerlytica is
+#   another concept (fleet on the Cape route). Mode 2.0 = middle of the sources, up from 1.6.
+SUEZ_RELEASE_RANGE = (1.0, 2.0, 2.5)
+
+# ESTIMATE, TODO check the status of the Hormuz closure: BIMCO runs "closed" and "open"
+#   (ship demand 2027: 0.5-2.5% vs 2.5-4.5%, medians 1.5% vs 3.5%) -> 2 pp lower demand in
+#   2027 when closed. The probability has no source: closed since 28 Feb 2026, so 30%.
+P_HORMUZ_CLOSED = 0.30
+HORMUZ_DEMAND_HIT_2027 = -0.02
+
 
 def _interp(u, low, base, high):
     """u in [0, 1]: 0 -> low, 0.5 -> base, 1 -> high (piecewise linear)."""
@@ -38,8 +49,7 @@ def draw_scalars(rng):
     suez_year = int(rng.choice(SUEZ_YEARS, p=SUEZ_P))
     # ESTIMATE: BIMCO expects gradual normalisation -> share of the release in the return year
     suez_share = rng.uniform(0.3, 1.0)
-    # ESTIMATE: only one source (Taylor 1.6); Linerlytica's 3.5 is another concept -> wide, skewed up
-    suez_release = rng.triangular(1.0, data.SUEZ_RETURN_RELEASE, 2.5)
+    suez_release = rng.triangular(*SUEZ_RELEASE_RANGE)
 
     # Demand: Drewry Issue 2 + ONE shock shared by all years (a weak year stays weak)
     # ESTIMATE: sigma 1 pp ~ gap between Drewry Issue 1 and Issue 2 (0.6-1.2 pp per year)
@@ -59,12 +69,17 @@ def draw_scalars(rng):
     est = data.ESTIMATES_2030
     del_2030 = rng.triangular(est["deliveries_low"], est["deliveries_mid"], est["deliveries_high"])
 
+    # drawn last so the draws above keep their order
+    hormuz_closed = int(rng.uniform() < P_HORMUZ_CLOSED)
+
     return dict(suez_year=suez_year, suez_share=suez_share, suez_release=suez_release,
-                shock=shock, u=u, slippage=slippage, del_2030=del_2030)
+                shock=shock, u=u, slippage=slippage, del_2030=del_2030, hormuz_closed=hormuz_closed)
 
 
 def build_inputs(s):
     demand = {y: data.DEMAND_GROWTH_PLACEHOLDER[y] + s["shock"] for y in YEARS}
+    if s["hormuz_closed"]:
+        demand[2027] += HORMUZ_DEMAND_HIT_2027
     scrapping = {y: _interp(s["u"], *(ds.SCRAPPING_SCENARIOS[k][y] for k in ("low", "base", "high")))
                  for y in YEARS}
     deliveries = {y: data.DELIVERIES_GROSS[y] for y in (2027, 2028, 2029)}
