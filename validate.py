@@ -91,8 +91,9 @@ def checks_physical():
         in_range(f"demand growth {y}", v, -0.2, 0.3)
     for y, v in data.DREWRY_NET_GROWTH.items():
         in_range(f"Drewry net growth {y}", v, -0.2, 0.3)
-    in_range("slippage range low", ds.SLIPPAGE_RATE_RANGE[0], 0, 0.5)
-    in_range("slippage range high", ds.SLIPPAGE_RATE_RANGE[1], 0, 0.5)
+    for y, (lo, hi) in ds.SLIPPAGE_BY_YEAR.items():
+        in_range(f"slippage {y} low", lo, 0, 0.5)
+        in_range(f"slippage {y} high", hi, lo, 0.5)
     in_range("carrier fleet_teu in TEU, not m TEU", min(c["fleet_teu"] for c in data.CARRIERS), 1000, 1e8)
 
 

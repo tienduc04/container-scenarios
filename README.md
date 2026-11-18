@@ -35,6 +35,7 @@ No ARIMA / LSTM forecasting: little data, dominated by geopolitical events, hard
 | `model.py` | `run_model` and helpers; `python model.py` prints a demo |
 | `validate.py` | Consistency checks, prints OK / WARN / FAIL |
 | `simulate.py` | Monte Carlo around `run_model`; writes `fan_chart.csv` |
+| `robustness.py` | Plausibility tests vs published numbers, rank sensitivity (PRCC), assumption sweep, reverse stress test |
 | `charts.py` | Writes `charts/fan_chart.png`, `charts/tornado_2028.png`, `charts/tornado_2030.png` |
 | `ASSUMPTIONS.md` | Every assumption, derived number, rejected source and open question |
 | `CLAUDE.md` | Working notes for the AI assistant used on this project |
@@ -62,12 +63,15 @@ P50 = base, P90 = downside.
 
 | Year | P10 | P50 | P90 |
 |---|---|---|---|
-| 2027 | +2.4 | +5.0 | +8.8 |
-| 2028 | +11.4 | +13.7 | +16.8 |
-| 2029 | +5.6 | +7.6 | +10.5 |
-| 2030 | -0.6 | +1.5 | +3.7 |
+| 2027 | +1.9 | +5.7 | +9.4 |
+| 2028 | +7.1 | +10.5 | +14.0 |
+| 2029 | +4.1 | +7.4 | +10.8 |
+| 2030 | -1.6 | +1.9 | +5.3 |
 
-Overcapacity peaks in 2028 (5.98 m TEU of deliveries) and fades by 2030.
+Overcapacity peaks in 2028 (5.98 m TEU of deliveries) and fades by 2030. Slippage, demand
+uncertainty, Suez and Hormuz inputs were calibrated on published data on 18 Nov 2026
+(`ASSUMPTIONS.md` E4, E7-E10). `python robustness.py` runs plausibility, sensitivity and
+reverse-stress tests: the peak-2028 conclusion holds in all 14 assumption variants.
 
 ## Limits
 

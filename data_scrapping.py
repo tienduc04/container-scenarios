@@ -84,6 +84,23 @@ SLIPPAGE_RATE_RANGE = (0.0, 0.25)   # ESTIMATE: share of a year's deliveries pus
                                     #   - Alphaliner: longest lead times since the 2005-07 boom
                                     #   - Avg delivery time 3.2 years (Global Maritime Hub, date unclear)
                                     #   - Old cycle: slippage + deferrals > 1/3 of orderbook (Motorship, undated, older)
+# Historical slippage evidence (share of a year's scheduled deliveries NOT delivered that year):
+SLIPPAGE_HISTORY = {
+    "Alphaliner_normal_level": 0.05,   # SOURCE: Alphaliner via Logistics Management (2011): "around 5%, in line with historic levels"
+    "Alphaliner_2011": 0.085,          # SOURCE: Alphaliner via Logistics Management (2011): non-deliveries 8.5% of expected 2011 deliveries
+    "Alphaliner_2009_crisis": 0.33,    # SOURCE: Alphaliner via Motorship (~2009): deferrals + slippage > 1/3 of the orderbook
+    "DSF_2021_25_all_types": 0.22,     # SOURCE: Danish Ship Finance, Shipping Market Review Nov 2026 (via ShipUniverse 6 Nov 2026):
+                                       #   78% of contracted CGT arrived in its scheduled year 2021-25 (all ship types; China 77%, Korea 81%)
+}
+# Yard load: DSF Nov 2026 says the best yards are booked at 164% of capacity for 2028 (all yards 114%).
+
+# ESTIMATE by year (low, high), calibrated on SLIPPAGE_HISTORY (changed 18 Nov 2026):
+#   2027: low = normal level 5%, high ~ between 2011 (8.5%) and DSF 22% -> 0.05-0.15
+#         (2027 ships are mostly already in the yards; Drewry Issue 2 2027 implies ~10%)
+#   2028-30: low ~ below DSF 22% (normal for this tight-yard period), high = crisis level 33%,
+#         because yards are overbooked (164% for 2028) -> 0.15-0.33
+SLIPPAGE_BY_YEAR = {2027: (0.05, 0.15), 2028: (0.15, 0.33), 2029: (0.15, 0.33), 2030: (0.15, 0.33)}
+
 # NOT the same thing: Sea-Intelligence says late VESSELS (schedule unreliability)
 # absorb 4-6% of capacity, avg 5.3% in 2023-2026 (The Loadstar). That is for Req 3.
 
