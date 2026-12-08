@@ -38,7 +38,6 @@ No ARIMA / LSTM forecasting: little data, dominated by geopolitical events, hard
 | `robustness.py` | Plausibility tests vs published numbers, rank sensitivity (PRCC), assumption sweep, reverse stress test |
 | `charts.py` | Writes `charts/fan_chart.png`, `charts/tornado_2028.png`, `charts/tornado_2030.png` |
 | `ASSUMPTIONS.md` | Every assumption, derived number, rejected source and open question |
-| `CLAUDE.md` | Working notes for the AI assistant used on this project |
 
 Every value in the data files carries a label: **SOURCE** (published, with name and date),
 **DERIVED** (calculated from sourced numbers) or **ESTIMATE** (my own assumption, reason given).
@@ -86,5 +85,10 @@ reverse-stress tests: the peak-2028 conclusion holds in all 14 assumption varian
 
 ## Data policy
 
-Private repository, no license. Paid-report data stays out: only numbers summarised by the
-author, each with a source.
+Student project for a university course, not investment or business advice. The results are a
+simulation under stated assumptions, not a forecast. Numbers come from public articles and reports,
+summarised by the author with a source for each; no paid-database extracts are included.
+
+## License
+
+Code: MIT, see `LICENSE`. Cited figures remain the property of their original sources.
